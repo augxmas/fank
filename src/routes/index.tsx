@@ -7,8 +7,7 @@ import { slidePosition, storyState } from '../lib/fank-story';
 import { useScrollFilm } from '../hooks/use-scroll-film';
 import desktopPoster from '../assets/fank-teaser-desktop-poster.png.asset.json';
 import mobilePoster from '../assets/fank-teaser-mobile-poster.png.asset.json';
-import logo from '../assets/fank-ci-hd.png.asset.json';
-const fankCi = import.meta.env.VITE_NO_LOGO === '1' ? { url: '/favicon.png' } : logo;
+import fankCi from '../assets/fank-ci-hd.png.asset.json';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
@@ -98,10 +97,10 @@ function Index() {
     </header>
     <main className="film-stage" data-testid="film-stage" data-hydrated={hydrated} data-slide={slide}>
       <div className="film-background" aria-hidden="true">
-        {import.meta.env.VITE_NO_POSTER !== '1' && <picture className={`film-poster ${ready && progress > 0.001 ? 'is-ready' : ''}`}>
+        <picture className={`film-poster ${ready && progress > 0.001 ? 'is-ready' : ''}`}>
           <source media="(max-width: 767px)" srcSet={mobilePoster.url}/>
           <img src={desktopPoster.url} alt="" width="1920" height="1080" fetchPriority="high"/>
-        </picture>}
+        </picture>
         <canvas ref={film} className={ready ? 'is-ready' : ''} data-testid="scroll-film"/>
       </div>
       <div className={`film-scrim ${slide >= 4 ? 'content-scrim' : ''}`}/>

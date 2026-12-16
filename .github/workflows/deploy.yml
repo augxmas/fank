@@ -37,12 +37,9 @@ jobs:
           FANK_STATIC: '1'
         run: |
           bun run build
-          for dir in .output/public dist/client dist; do
-            if [[ -s "$dir/index.html" && -d "$dir/assets" ]]; then
-              cp -R "$dir" _site
-              break
-            fi
-          done
+          mv .output/public _site
+          diff -r public/__l5e _site/__l5e
+          test -d _site/assets
           grep -q 'film-stage' _site/index.html
           test ! -d _site/server
           if find _site -type l -print -quit | grep -q .; then

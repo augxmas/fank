@@ -164,7 +164,6 @@ export function useScrollFilm() {
       lastTarget = -1;
     };
     const load = async () => {
-      if (import.meta.env.VITE_NO_FILM === '1') return;
       controller?.abort();
       controller = new AbortController();
       const signal = controller.signal;
