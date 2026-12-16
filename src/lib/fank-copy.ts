@@ -1,0 +1,53 @@
+export const copy = {
+  ko: {
+    business: '비지니스 문의', mailCopied: '메일 주소를 복사했습니다', mailShown: '이 주소로 메일을 보내주세요', hint: '스크롤해서 보기', tagline: '팬의 마음을 한 장의 카드로',
+    captions: [
+      ['Fandom에는', '국경이 없습니다', '지금도 세계 곳곳에서 누군가 아티스트를 응원하고 있습니다'],
+      ['그 마음이 하나둘 켜지면', '세계가 환하게 밝아집니다', '한국에서 시작된 응원이 전 세계로 이어집니다'],
+      ['팬 10명 중 8명 이상은', '해외에 있습니다', '하지만 사는 나라에서는 아티스트 카드를 받을 수 없었습니다'],
+      ['FANK, 팬의 마음을', '한 장의 카드로', '어디에 살아도 아티스트 카드를 받을 수 있습니다'],
+    ],
+    kicker: 'FANK는 이런 곳입니다',
+    aboutTitle: '아티스트 카드를\n전 세계 팬에게 전합니다',
+    lead: '카드 제작과 운영은 FANK가 맡습니다\n팬은 어디서든 편하게 받으면 됩니다',
+    principleTitle: 'FANK는 한쪽에 치우치지 않습니다',
+    principle: '모든 아티스트의 카드를 같은 기준으로 만들고 운영합니다',
+    promisesTitle: 'FANK의 세 가지 약속',
+    promises: [
+      ['사는 곳에서 바로 받습니다', '해외 팬도 사는 나라에서 아티스트 카드를 받을 수 있습니다'],
+      ['이익을 함께 나눕니다', '카드에서 생긴 수익을 모두가 함께 나눕니다'],
+      ['내 정보는 안전하게 지킵니다', '개인을 알 수 없는 정보만 활용합니다'],
+    ],
+    fansTitle: '팬이라면 이렇게',
+    fans: ['우리 동네에서 아티스트 카드를 받습니다', '앱 하나에 여러 카드를 담습니다', '응원할수록 보상이 쌓입니다'],
+    closing: '팬의 마음이 닿는\n모든 곳에서',
+    soon: 'FANK는 지금 준비 중입니다\n곧 찾아뵙겠습니다',
+    replay: '처음부터 다시 보기',
+  },
+  en: {
+    business: 'Business inquiries', mailCopied: 'Email address copied', mailShown: 'Please email us at this address', hint: 'Scroll to explore', tagline: 'A fan’s heart, in one card',
+    captions: [
+      ['Fandom has', 'no borders', 'Right now, someone somewhere is cheering for their artist'],
+      ['When those hearts light up,', 'the world glows', 'Support that began in Korea is reaching the world'],
+      ['More than 8 in 10 fans', 'live overseas', 'Yet they had no way to get an artist card where they live'],
+      ['FANK turns a fan’s heart', 'into one card', 'Wherever you live, you can get your artist’s card'],
+    ],
+    kicker: 'Meet FANK',
+    aboutTitle: 'Artist cards,\nfor fans everywhere',
+    lead: 'FANK makes and runs the cards\nFans simply receive them',
+    principleTitle: 'FANK stays neutral',
+    principle: 'Every artist’s card is handled by the same standard',
+    promisesTitle: 'Three promises from FANK',
+    promises: [
+      ['Right where you live', 'Fans abroad can get artist cards in their own country'],
+      ['Shared benefits', 'Everyone shares in the income cards generate'],
+      ['Your data, protected', 'We only use information that can’t identify you'],
+    ],
+    fansTitle: 'For fans',
+    fans: ['Get your artist’s card in your own town', 'Keep many cards in one app', 'Earn rewards as you cheer'],
+    closing: 'Wherever a fan’s\nheart reaches',
+    soon: 'FANK is getting ready\nSee you soon',
+    replay: 'Watch from the beginning',
+  },
+} as const;
+export type Language = keyof typeof copy;
