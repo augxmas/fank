@@ -1,0 +1,60 @@
+name: Deploy fank.cards
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fank-cards-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.actor == 'augxmas' || github.actor == 'juana-fr')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare static site
+        run: |
+          mkdir _site
+          git ls-files -z -- '*.html' '*.css' '*.js' '*.mjs' '*.svg' '*.png' '*.jpg' '*.jpeg' '*.webp' '*.avif' '*.gif' '*.ico' '*.woff' '*.woff2' 'robots.txt' 'sitemap.xml' | tar -cf - --null -T - | tar -x -C _site
+          test -s _site/index.html
+          if find _site -type l -print -quit | grep -q .; then
+            echo "::error::Symbolic links are not supported"
+            exit 1
+          fi
+      - name: Publish to Nginx
+        env:
+          SSH_HOST: ${{ secrets.DEPLOY_HOST || 'fank.cards' }}
+          SSH_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          SSH_USER: ${{ secrets.DEPLOY_USER }}
+          SSH_KEY: ${{ secrets.DEPLOY_KEY }}
+          HOST_KEYS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          WEB_ROOT: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          if [[ -z "$SSH_USER" || -z "$SSH_KEY" || -z "$HOST_KEYS" || -z "$WEB_ROOT" ]]; then
+            echo "::error::Configure DEPLOY_USER, DEPLOY_KEY, DEPLOY_KNOWN_HOSTS and DEPLOY_PATH in Actions secrets."
+            exit 1
+          fi
+          [[ "$WEB_ROOT" =~ ^/[a-zA-Z0-9_./-]+$ && "$WEB_ROOT" != *..* ]]
+          umask 077
+          key="$RUNNER_TEMP/deploy_key"
+          hosts="$RUNNER_TEMP/known_hosts"
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > "$key"
+          printf '%s\n' "$HOST_KEYS" > "$hosts"
+          unset SSH_KEY HOST_KEYS
+          rsync -rt --chmod=D755,F644 --delay-updates \
+            -e "ssh -p $SSH_PORT -i $key -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$hosts" \
+            _site/ "$SSH_USER@$SSH_HOST:$WEB_ROOT/"
+      - name: Verify live homepage
+        run: |
+          curl -fsS --max-time 20 --retry 2 "https://fank.cards/?deploy=$GITHUB_SHA" -o "$RUNNER_TEMP/live.html"
+          cmp _site/index.html "$RUNNER_TEMP/live.html"
