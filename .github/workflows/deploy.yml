@@ -37,13 +37,11 @@ jobs:
           SSH_USER: ${{ secrets.DEPLOY_USER }}
           SSH_KEY: ${{ secrets.DEPLOY_KEY }}
           HOST_KEYS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-          WEB_ROOT: ${{ secrets.DEPLOY_PATH }}
         run: |
-          if [[ -z "$SSH_USER" || -z "$SSH_KEY" || -z "$HOST_KEYS" || -z "$WEB_ROOT" ]]; then
-            echo "::error::Configure DEPLOY_USER, DEPLOY_KEY, DEPLOY_KNOWN_HOSTS and DEPLOY_PATH in Actions secrets."
+          if [[ -z "$SSH_USER" || -z "$SSH_KEY" || -z "$HOST_KEYS" ]]; then
+            echo "::error::Configure DEPLOY_USER, DEPLOY_KEY and DEPLOY_KNOWN_HOSTS in Actions secrets."
             exit 1
           fi
-          [[ "$WEB_ROOT" =~ ^/[a-zA-Z0-9_./-]+$ && "$WEB_ROOT" != *..* ]]
           umask 077
           key="$RUNNER_TEMP/deploy_key"
           hosts="$RUNNER_TEMP/known_hosts"
@@ -51,9 +49,10 @@ jobs:
           printf '%s\n' "$SSH_KEY" | tr -d '\r' > "$key"
           printf '%s\n' "$HOST_KEYS" > "$hosts"
           unset SSH_KEY HOST_KEYS
-          rsync -rt --chmod=D755,F644 --delay-updates \
-            -e "ssh -p $SSH_PORT -i $key -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$hosts" \
-            _site/ "$SSH_USER@$SSH_HOST:$WEB_ROOT/"
+          # The server pins the destination to this site's document root via rrsync.
+          rsync -rct --chmod=D755,F644 --delay-updates \
+            -e "ssh -p $SSH_PORT -i $key -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$hosts" \
+            _site/ "$SSH_USER@$SSH_HOST:."
       - name: Verify live homepage
         run: |
           curl -fsS --max-time 20 --retry 2 "https://fank.cards/?deploy=$GITHUB_SHA" -o "$RUNNER_TEMP/live.html"
